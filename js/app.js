@@ -142,11 +142,11 @@
   (function rainbow() {
     const el = $('#rainbowTitle'); const colors = ['#ff5fa2', '#ff8c42', '#f2b705', '#5ccf6b', '#38b6ff', '#9b5de5'];
     let i = 0;
-    el.innerHTML = [...el.textContent].map((ch) => {
-      if (ch === ' ') return '<span class="sp"> </span>';
+    // кожне слово — окремий блок без переносу, щоб заголовок не рвався посеред слова
+    el.innerHTML = el.textContent.split(' ').map((word) => `<span class="word">${[...word].map((ch) => {
       const c = colors[i % colors.length]; const d = (i * .09).toFixed(2); i++;
       return `<span class="ch" style="color:${c};animation-delay:${d}s">${esc(ch)}</span>`;
-    }).join('');
+    }).join('')}</span>`).join(' ');
   })();
 
   /* ---------------- Кульки у hero ---------------- */
@@ -193,6 +193,7 @@
   }
   function playAt(i) {
     qi = (i + queue.length) % queue.length; const v = queue[qi];
+    if (Reco && v.c) Reco.trackVideo(v);
     $('#playerSlot').innerHTML = frame(`${EMBED}${v.id}?autoplay=1&rel=0&modestbranding=1&hl=uk`, v.t);
     $('#videoTitle').textContent = v.t;
     const slug = (window.SLUGS || {})[v.id]; const sl = $('#songLink'); sl.hidden = !slug; if (slug) sl.href = `pisni/${slug}/`;
@@ -200,7 +201,7 @@
   }
   function playVideo(list, i) { queue = list; playAt(i); openModal(vm); }
   function playPlaylist(id, title) {
-    queue = [];
+    queue = []; if (Reco) Reco.trackPlaylist(id);
     $('#playerSlot').innerHTML = frame(`${EMBED}videoseries?list=${id}&autoplay=1&rel=0&modestbranding=1&hl=uk`, title);
     $('#videoTitle').textContent = title; $('#songLink').hidden = true;
     $('#prevVideo').style.visibility = $('#nextVideo').style.visibility = 'hidden';
@@ -211,10 +212,17 @@
 
   /* ---------------- Пісенька дня ---------------- */
   const VIDEOS = window.VIDEOS || [];
+  const Reco = window.Reco;
+  // «Нове» — відео, що вийшло за останні 30 днів (рахується автоматично з дати)
+  VIDEOS.forEach((v) => { v.n = v.d ? Date.now() - Date.parse(v.d) < 30 * 864e5 : !!v.n; });
+  const byDate = (a, b) => (b.d || '').localeCompare(a.d || '');
   (function today() {
     const pool = VIDEOS.filter((v) => v.c.includes('hits') || v.n);
     const day = Math.floor(Date.now() / 864e5);
-    const v = pool[day % pool.length];
+    const personal = Reco && Reco.hasProfile();
+    // з профілем — найкраща рекомендація серед того, що ще не дивились; без профілю — по черзі з хітів і новинок
+    const v = personal ? (Reco.rank(VIDEOS.filter((x) => !Reco.recent().includes(x)), { n: 1 })[0] || pool[day % pool.length]) : pool[day % pool.length];
+    if (personal) $('#todayCard .kicker').textContent = '💖 Пісенька дня — спеціально для тебе';
     $('#todayTitle').textContent = v.t;
     $('#todayMedia').innerHTML = `<img src="${thumb(v.id, 'maxresdefault')}" alt="${esc(v.t)}" onerror="this.src='${thumb(v.id)}'"><span class="play-btn"></span>`;
     const go = () => playVideo([v], 0);
@@ -238,16 +246,26 @@
   $('#chips').innerHTML = CATS.map((c) => `<button class="chip${c.k === cat ? ' active' : ''}" data-k="${c.k}" style="--cc:${c.c}" role="tab"><span class="e">${c.e}</span>${c.t}</button>`).join('');
   $('#chips').addEventListener('click', (e) => {
     const b = e.target.closest('.chip'); if (!b) return;
-    sfx('click'); cat = b.dataset.k; shown = 12;
+    sfx('click'); cat = b.dataset.k; shown = 12; filteredCache = null; if (Reco) Reco.trackCat(cat);
     $$('.chip').forEach((x) => x.classList.toggle('active', x === b)); renderGrid();
   });
-  $('#search').addEventListener('input', (e) => { query = e.target.value.trim().toLowerCase(); shown = 12; renderGrid(); });
+  $('#search').addEventListener('input', (e) => { query = e.target.value.trim().toLowerCase(); shown = 12; filteredCache = null; renderGrid(); });
   moreBtn.addEventListener('click', () => { shown += 12; renderGrid(true); });
 
+  let filteredCache = null;
   function filtered() {
-    return VIDEOS.filter((v) =>
+    if (filteredCache) return filteredCache;
+    const list = VIDEOS.filter((v) =>
       (cat === 'all' || (cat === 'new' ? v.n : v.c.includes(cat))) &&
       (!query || v.t.toLowerCase().includes(query)));
+    // «Нові» — за датою; решта — з профілем за рекомендаціями, без профілю — спершу свіже
+    filteredCache = cat === 'new' || !(Reco && Reco.hasProfile()) ? list.sort(byDate) : Reco.rank(list, { diverse: cat === 'all' && !query });
+    if (cat === 'all' && !query && !(Reco && Reco.hasProfile())) {
+      // без профілю: новинки, а далі хіти й решта впереміш
+      const fresh = list.filter((v) => v.n), rest = list.filter((v) => !v.n).sort((a, b) => (b.c.includes('hits') - a.c.includes('hits')));
+      filteredCache = [...fresh, ...rest];
+    }
+    return filteredCache;
   }
   function renderGrid(append) {
     const list = filtered();
@@ -267,6 +285,32 @@
   grid.addEventListener('click', (e) => { const c = e.target.closest('.vcard'); if (c) playVideo(filtered(), +c.dataset.i); });
   renderGrid();
 
+  /* ---------------- Персональні рядки: «Тобі сподобається» і «Нещодавно переглянуте» ---------------- */
+  const forYou = $('#forYou');
+  let fyLists = {};
+  const mini = (v, i, row) => `<button class="vmini" data-row="${row}" data-i="${i}"><span class="vmini__thumb"><img loading="lazy" src="${thumb(v.id, 'mqdefault')}" alt="">${v.n ? '<i>Нове</i>' : ''}</span><span class="vmini__t">${esc(v.t)}</span></button>`;
+  function renderForYou() {
+    if (!Reco) return;
+    const personal = Reco.hasProfile();
+    const recs = personal ? Reco.rank(VIDEOS, { n: 12 }) : VIDEOS.filter((v) => v.c.includes('hits')).slice(0, 12);
+    const recent = Reco.recent().slice(0, 10);
+    fyLists = { r: recs, h: recent };
+    const fav = personal ? Reco.favCats().slice(0, 2).map((c) => (CATS.find((x) => x.k === c) || {}).t).filter(Boolean) : [];
+    forYou.innerHTML = `<div class="fy-row"><div class="fy-head"><h3>${personal ? '💖 Тобі сподобається' : '🔥 Найулюбленіше в малят'}</h3>
+        ${fav.length ? `<span class="fy-why">бо ти любиш: ${fav.map((f) => `<b>${esc(f.toLowerCase())}</b>`).join(' і ')}</span>` : ''}</div>
+        <div class="fy-scroll">${recs.map((v, i) => mini(v, i, 'r')).join('')}</div></div>
+      ${recent.length ? `<div class="fy-row"><div class="fy-head"><h3>⏪ Нещодавно переглянуте</h3></div><div class="fy-scroll">${recent.map((v, i) => mini(v, i, 'h')).join('')}</div></div>` : ''}`;
+  }
+  forYou.addEventListener('click', (e) => { const b = e.target.closest('.vmini'); if (b) playVideo(fyLists[b.dataset.row], +b.dataset.i); });
+  renderForYou();
+  // після закриття плеєра оновлюємо рекомендації (вже з урахуванням переглянутого)
+  let wasOpen = false;
+  vm.addEventListener('transitionend', (e) => {
+    if (e.target !== vm) return;
+    if (vm.classList.contains('open')) { wasOpen = true; return; }
+    if (wasOpen) { wasOpen = false; renderForYou(); filteredCache = null; }
+  });
+
   /* ---------------- Плейлисти ---------------- */
   const PL = (window.PLAYLISTS || []).filter((p) => p.th && !/shorts/i.test(p.t));
   $('#playlistRow').innerHTML = PL.map((p) => `<button class="pcard" data-id="${p.id}" data-t="${esc(p.t)}">
@@ -275,7 +319,9 @@
   $('#playlistRow').addEventListener('click', (e) => { const c = e.target.closest('.pcard'); if (c) playPlaylist(c.dataset.id, c.dataset.t); });
 
   /* ---------------- Герої ---------------- */
-  $('#heroesGrid').innerHTML = HEROES.map((h) => `<div class="hcard reveal" style="--hc:${h.color}">
+  const favH = Reco ? Reco.favHeroes() : [];
+  const heroesSorted = [...HEROES].sort((a, b) => (favH.indexOf(a.key) + 1 || 99) - (favH.indexOf(b.key) + 1 || 99));
+  $('#heroesGrid').innerHTML = heroesSorted.map((h) => `<div class="hcard reveal" style="--hc:${h.color}">${favH[0] === h.key ? '<span class="fav-badge">💖 Улюблений</span>' : ''}
       <img class="hcard__img" src="img/chars/${h.key}.jpg" alt="${esc(h.name)}" loading="lazy">
       <h3>${esc(h.name)}</h3><p>${esc(h.text)}</p>
       <button class="btn btn--small" data-list="${h.list}" data-t="${esc(h.name)}">▶ Пісеньки</button></div>`).join('');
@@ -311,7 +357,7 @@
     { id: 'PLCcL5fMTUK1w', i: '🥕', t: 'Вчимося їсти корисну їжу', s: 'Ням-ням, овочі та фрукти', c: '#ff8c42' },
     { id: 'PLElG6fwk_0UnKX7JpaWYwf-eVToNfXq6Q', i: '🤸', t: 'Фізкультхвилинки', s: 'Рухаємося разом із героями', c: '#ff5fa2' },
     { id: 'PLElG6fwk_0UnPH_-tDdJJnFKBrRi5ubgT', i: '💪', t: 'Пісні про здоров’я', s: 'Гігієна й добрі звички', c: '#9b5de5' },
-    { id: 'PLElG6fwk_0UlTAkAmEety3PMdma_TUosj', i: '🕊️', t: 'Дитяча вервиця за мир', s: 'Щодня о 21:00', c: '#f2b705' },
+    { id: 'PLElG6fwk_0UmOzwcwkxEABTLWA4EbM3R8', i: '⭐', t: 'Улюблені пісні малят', s: 'Хіти, які знають напам’ять', c: '#f2b705' },
   ];
   $('#parentPlaylists').innerHTML = TIPS.map((t) => `<button class="tip reveal" style="--tc:${t.c}" data-id="${t.id}" data-t="${esc(t.t)}"><span class="tip__icon">${t.i}</span><b>${esc(t.t)}</b><small>${esc(t.s)}</small></button>`).join('');
   $('#parentPlaylists').addEventListener('click', (e) => { const b = e.target.closest('.tip'); if (b) playPlaylist(b.dataset.id, b.dataset.t); });
@@ -325,5 +371,8 @@
   $('#year').textContent = new Date().getFullYear();
 
   /* ---------------- API для ігор ---------------- */
+  const resetBtn = $('#resetReco');
+  if (resetBtn) resetBtn.addEventListener('click', () => { if (confirm('Очистити історію переглядів і вподобання на цьому пристрої?')) { Reco.reset(); location.reload(); } });
+
   window.App = { $, $$, esc, sfx, speak, stopVoice, wait, note, toast, confetti, addStars, store, openModal, closeModal, playVideo, HEROES, watchReveal };
 })();

@@ -39,7 +39,7 @@
   }
   function shake(el) { el.classList.remove('no'); void el.offsetWidth; el.classList.add('no'); }
   function win(game, again, text) {
-    sfx('win'); confetti(); addStars(1, game);
+    sfx('win'); confetti(); addStars(1, game); if (window.Reco) window.Reco.trackGame(game, 2);
     const w = document.createElement('div'); w.className = 'win';
     const i = rnd(PRAISE.length);
     w.innerHTML = `<img src="${pick(CHAR_IMGS)}" alt=""><div class="win__stars"><span>⭐</span><span>⭐</span><span>⭐</span></div>
@@ -849,15 +849,22 @@
   const gg = $('#gamesGrid');
   function renderGames() {
     const gs = store.get('gs', {});
-    gg.innerHTML = GAMES.map((g) => `<button class="gcard reveal in" style="--gc:${g.c};--gcd:${g.cd}" data-k="${g.k}">
+    const R = window.Reco, played = R ? GAMES.filter((g) => R.gameScore(g.k) > 0).length : 0;
+    // улюблені ігри — першими; якщо вже щось грали, неграні отримують позначку «Спробуй!»
+    const list = R ? [...GAMES].sort((a, b) => R.gameScore(b.k) - R.gameScore(a.k)) : GAMES;
+    const top = R && R.gameScore(list[0].k) >= 3 ? list[0].k : null;
+    gg.innerHTML = list.map((g) => `<button class="gcard reveal in" style="--gc:${g.c};--gcd:${g.cd}" data-k="${g.k}">
+      ${g.k === top ? '<span class="fav-badge">💖 Улюблена</span>' : played >= 2 && R && !R.gameScore(g.k) ? '<span class="fav-badge fav-badge--try">✨ Спробуй!</span>' : ''}
       ${gs[g.k] ? `<span class="gcard__stars">⭐ ${gs[g.k]}</span>` : ''}
       <div class="gcard__icon">${g.i}</div><h3>${g.t}</h3><p>${g.d}</p><span class="gcard__age">${g.a}</span></button>`).join('');
   }
   renderGames();
   document.addEventListener('stars-changed', renderGames);
+  document.addEventListener('game-close', () => setTimeout(renderGames, 300));
   function launch(k) {
     const g = GAMES.find((x) => x.k === k); if (!g) return;
     session++; if (cleanup) cleanup(); cleanup = null; stopVoice();
+    if (window.Reco) window.Reco.trackGame(k);
     sfx('click'); titleEl.textContent = `${g.i} ${g.t}`; tools.innerHTML = ''; stage.innerHTML = ''; stage.classList.remove('listening');
     openModal(modal); g.run();
   }

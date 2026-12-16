@@ -108,7 +108,14 @@
   function renderTasks() {
     tChips.innerHTML = [['all', '✨', 'Усі', '#3b2d5c'], ...Object.entries(CATS).map(([k, c]) => [k, c.e, c.t, c.c])]
       .map(([k, e, t, c]) => `<button class="chip${k === tcat ? ' active' : ''}" data-k="${k}" style="--cc:${c}"><span class="e">${e}</span>${t}</button>`).join('');
-    const list = TASKS.filter((x) => tcat === 'all' || x.cat === tcat);
+    let list = TASKS.filter((x) => tcat === 'all' || x.cat === tcat);
+    // завдання до пісень улюблених рубрик — вище (виконані — в кінці)
+    const R = window.Reco, fav = R && R.hasProfile() ? R.favCats().slice(0, 3) : [];
+    if (fav.length) {
+      const vc = Object.fromEntries((window.VIDEOS || []).map((v) => [v.id, v.c]));
+      const sc = (x) => (done.has(x.id) ? -10 : 0) + (vc[x.video.id] || []).reduce((s, c) => s + (fav.includes(c) ? 3 - fav.indexOf(c) : 0), 0);
+      list = list.map((x, i) => ({ x, i, s: sc(x) })).sort((a, b) => b.s - a.s || a.i - b.i).map((o) => o.x);
+    }
     tGrid.innerHTML = list.map((x) => {
       const c = CATS[x.cat];
       return `<button class="tcard${done.has(x.id) ? ' done' : ''}" data-id="${x.id}" style="--tc:${c.c}">
@@ -141,7 +148,7 @@
     $('[data-video]', infoBody).addEventListener('click', () => { closeModal(info); playVideo([x.video], 0); });
     $('[data-done]', infoBody).addEventListener('click', (e) => {
       if (done.has(x.id)) return;
-      done.add(x.id); store.set('tasks_done', [...done]);
+      done.add(x.id); store.set('tasks_done', [...done]); if (window.Reco) window.Reco.trackVideoInterest(x.video.id, 2);
       addStars(1, 'tasks'); sfx('win'); confetti();
       e.currentTarget.textContent = '✓ Уже зроблено'; e.currentTarget.className = 'btn btn--outline';
       toast('Які ви молодці! +1 ⭐'); renderTasks(); renderToday();
