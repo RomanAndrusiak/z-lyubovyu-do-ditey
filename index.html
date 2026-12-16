@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>З любов'ю до дітей — пісеньки, ігри та розмальовки для малят</title>
+  <meta name="description" content="Веселі дитячі пісні, руханки, колискові, розвиваючі ігри та розмальовки українською мовою від YouTube-каналу «З любов'ю до дітей».">
+  <meta property="og:title" content="З любов'ю до дітей">
+  <meta property="og:description" content="Пісеньки, руханки, ігри та розмальовки українською для найменших.">
+  <meta property="og:image" content="img/banner.jpg">
+  <meta name="theme-color" content="#ff5fa2">
+  <link rel="icon" href="img/avatar.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ============ ШАПКА ============ -->
+<header class="topbar" id="topbar">
+  <a href="#top" class="logo" aria-label="На головну">
+    <img src="img/avatar.jpg" alt="" class="logo__img">
+    <span class="logo__text">З любов'ю<br><b>до дітей</b></span>
+  </a>
+  <nav class="nav" id="nav">
+    <a href="#songs"><span>🎵</span>Пісеньки</a>
+    <a href="#heroes"><span>🐮</span>Герої</a>
+    <a href="#games"><span>🎮</span>Ігри</a>
+    <a href="#lullaby"><span>🌙</span>Колискові</a>
+    <a href="#parents"><span>💛</span>Батькам</a>
+  </nav>
+  <div class="topbar__right">
+    <button class="stars-pill" id="starsPill" title="Зірочки, які ти заробив у іграх">
+      <span class="stars-pill__icon">⭐</span><span id="starsCount">0</span>
+    </button>
+    <button class="sound-toggle" id="soundToggle" title="Звук у іграх" aria-label="Звук">🔊</button>
+    <a class="btn btn--yt" href="https://www.youtube.com/@sonechkoproject?sub_confirmation=1" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>
+      <span>Підписатися</span>
+    </a>
+    <button class="burger" id="burger" aria-label="Меню"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ============ HERO ============ -->
+  <section class="hero">
+    <div class="sky" aria-hidden="true">
+      <div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div><div class="cloud c4"></div>
+      <div class="sun"><div class="sun__face">◕‿◕</div></div>
+      <div class="balloons" id="heroBalloons"></div>
+    </div>
+
+    <div class="hero__inner">
+      <div class="hero__text">
+        <div class="badge">🎈 Нас уже <b>2,33 млн</b> друзів!</div>
+        <h1 class="hero__title" id="rainbowTitle">З любов'ю до дітей</h1>
+        <p class="hero__lead">Веселі пісеньки, руханки, колискові, ігри та розмальовки <b>українською мовою</b> для найменших. Дивимось, співаємо, граємося й вчимося разом!</p>
+        <div class="hero__cta">
+          <a href="#songs" class="btn btn--big btn--pink">▶&nbsp; Слухати пісеньки</a>
+          <a href="#games" class="btn btn--big btn--yellow">🎮&nbsp; Грати в ігри</a>
+        </div>
+      </div>
+
+      <div class="hero__art" aria-hidden="true">
+        <div class="orbit">
+          <img class="orbit__main" src="img/avatar.jpg" alt="">
+          <img class="bubble b1" src="img/chars/traktor.jpg" alt="">
+          <img class="bubble b2" src="img/chars/bytsio.jpg" alt="">
+          <img class="bubble b3" src="img/chars/kachenya.jpg" alt="">
+          <img class="bubble b4" src="img/chars/lyalya.jpg" alt="">
+          <img class="bubble b5" src="img/chars/gavryky.jpg" alt="">
+          <img class="bubble b6" src="img/chars/khrulya.jpg" alt="">
+          <span class="note n1">♪</span><span class="note n2">♫</span><span class="note n3">♪</span><span class="note n4">♬</span>
+        </div>
+      </div>
+    </div>
+
+    <svg class="wave" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0,64 C240,120 480,0 720,48 C960,96 1200,16 1440,56 L1440,120 L0,120 Z"/></svg>
+  </section>
+
+  <!-- ============ СТАТИСТИКА ============ -->
+  <section class="stats">
+    <div class="stat" style="--c:var(--pink)"><b data-count="2330000" data-format="mln">2,33 млн</b><span>підписників</span></div>
+    <div class="stat" style="--c:var(--sky)"><b data-count="4846" data-format="bln">4,8 млрд</b><span>переглядів</span></div>
+    <div class="stat" style="--c:var(--green)"><b data-count="1851">1851</b><span>відео</span></div>
+    <div class="stat" style="--c:var(--orange)"><b>з 2011</b><span>року разом</span></div>
+  </section>
+
+  <!-- ============ ПІСЕНЬКА ДНЯ ============ -->
+  <section class="section" id="today">
+    <div class="today" id="todayCard">
+      <div class="today__media" id="todayMedia"></div>
+      <div class="today__text">
+        <div class="kicker">☀️ Пісенька дня</div>
+        <h2 id="todayTitle">…</h2>
+        <p>Щодня тут нова пісенька. Натискай — і співаймо разом!</p>
+        <button class="btn btn--big btn--pink" id="todayPlay">▶&nbsp; Дивитись</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ПІСЕНЬКИ ============ -->
+  <section class="section" id="songs">
+    <div class="section__head">
+      <h2 class="title"><span class="title__emoji">🎵</span> Пісеньки та мультики</h2>
+      <p class="subtitle">Обирай, що до душі: машинки, тваринки, руханки чи колискові</p>
+    </div>
+
+    <div class="toolbar">
+      <div class="chips" id="chips" role="tablist"></div>
+      <label class="search">
+        <span>🔍</span>
+        <input type="search" id="search" placeholder="Знайти пісеньку…" autocomplete="off">
+      </label>
+    </div>
+
+    <div class="grid videos" id="videoGrid"></div>
+    <div class="center"><button class="btn btn--outline" id="moreBtn">Показати ще 👇</button></div>
+
+    <div class="section__head section__head--small">
+      <h3 class="title title--small"><span class="title__emoji">📚</span> Усі добірки каналу</h3>
+    </div>
+    <div class="playlists-scroller" id="playlistRow"></div>
+  </section>
+
+  <!-- ============ ГЕРОЇ ============ -->
+  <section class="section section--tinted" id="heroes">
+    <div class="section__head">
+      <h2 class="title"><span class="title__emoji">🐮</span> Наші герої</h2>
+      <p class="subtitle">Познайомся з друзями з пісеньок! Натисни на героя — і дивись його пісні</p>
+    </div>
+    <div class="heroes" id="heroesGrid"></div>
+  </section>
+
+  <!-- ============ ІГРИ ============ -->
+  <section class="section" id="games">
+    <div class="section__head">
+      <h2 class="title"><span class="title__emoji">🎮</span> Ігри та завдання</h2>
+      <p class="subtitle">Граймося й вчимося! За кожну перемогу отримуй ⭐ зірочку</p>
+    </div>
+    <div class="games" id="gamesGrid"></div>
+  </section>
+
+  <!-- ============ КОЛИСКОВІ ============ -->
+  <section class="night" id="lullaby">
+    <div class="night__stars" id="nightStars" aria-hidden="true"></div>
+    <div class="moon" aria-hidden="true"></div>
+    <div class="night__inner">
+      <div class="night__text">
+        <div class="kicker kicker--light">🌙 Час спатки</div>
+        <h2>Колискові пісні</h2>
+        <p>Ніжні колискові українською, щоб малятко солодко заснуло. Вмикай, приглушуй світло — і на добраніч!</p>
+        <div class="lullaby-list" id="lullabyList"></div>
+      </div>
+      <div class="night__player">
+        <div class="frame-wrap" id="lullabyFrame">
+          <button class="frame-cover" id="lullabyCover">
+            <img src="img/thumbs/WO1TBdZNhpw.jpg" alt="Колискові пісні">
+            <span class="play-btn"></span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ БАТЬКАМ ============ -->
+  <section class="section" id="parents">
+    <div class="section__head">
+      <h2 class="title"><span class="title__emoji">💛</span> Для батьків</h2>
+      <p class="subtitle">Корисні добірки, які допомагають у вихованні — з піснею все вдається легше</p>
+    </div>
+
+    <div class="parents">
+      <div class="about-card">
+        <img src="img/banner.jpg" alt="Герої каналу «З любов'ю до дітей»" class="about-card__banner">
+        <div class="about-card__body">
+          <h3>Про канал</h3>
+          <p>«З любов'ю до дітей» — це оригінальний україномовний проєкт для малюків. Тут ви знайдете веселі дитячі пісні, руханки, абетки, розвиваючі відео та мультики українською мовою. Навчайтесь та розважайтесь українською!</p>
+          <div class="socials">
+            <a href="https://www.youtube.com/@sonechkoproject" target="_blank" rel="noopener" class="social social--yt">▶ YouTube</a>
+            <a href="https://t.me/z_lubovyu_do_ditej" target="_blank" rel="noopener" class="social social--tg">✈ Telegram для батьків</a>
+            <a href="https://www.facebook.com/SonechkoProject" target="_blank" rel="noopener" class="social social--fb">f Facebook</a>
+            <a href="https://invite.viber.com/?g2=AQAsMYaeOm92GVeK%2FdZBhxgOY2qtpoFD4Zb9ojBOpvJvGLEKacKweMQBTYQeDCNB" target="_blank" rel="noopener" class="social social--vb">☎ Viber</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="tips" id="parentPlaylists"></div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============ ФУТЕР ============ -->
+<footer class="footer">
+  <svg class="wave wave--top" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0,64 C240,120 480,0 720,48 C960,96 1200,16 1440,56 L1440,0 L0,0 Z"/></svg>
+  <div class="footer__inner">
+    <a href="#top" class="logo logo--footer">
+      <img src="img/avatar.jpg" alt="" class="logo__img">
+      <span class="logo__text">З любов'ю<br><b>до дітей</b></span>
+    </a>
+    <nav class="footer__nav">
+      <a href="#songs">Пісеньки</a><a href="#heroes">Герої</a><a href="#games">Ігри</a><a href="#lullaby">Колискові</a><a href="#parents">Батькам</a>
+    </nav>
+    <p class="footer__note">Зроблено з ❤️ в Україні · © <span id="year">2026</span> З любов'ю до дітей</p>
+  </div>
+</footer>
+
+<!-- ============ МОДАЛКА ВІДЕО ============ -->
+<div class="modal" id="videoModal" aria-hidden="true">
+  <div class="modal__backdrop" data-close></div>
+  <div class="modal__box modal__box--video" role="dialog" aria-modal="true" aria-labelledby="videoTitle">
+    <button class="modal__close" data-close aria-label="Закрити">✕</button>
+    <div class="player"><div id="playerSlot"></div></div>
+    <div class="player__bar">
+      <button class="btn btn--small btn--outline" id="prevVideo">◀ Попередня</button>
+      <h3 id="videoTitle"></h3>
+      <button class="btn btn--small btn--pink" id="nextVideo">Наступна ▶</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ МОДАЛКА ГРИ ============ -->
+<div class="modal" id="gameModal" aria-hidden="true">
+  <div class="modal__backdrop" data-close></div>
+  <div class="modal__box modal__box--game" role="dialog" aria-modal="true" aria-labelledby="gameTitle">
+    <button class="modal__close" data-close aria-label="Закрити">✕</button>
+    <div class="game-head">
+      <h3 id="gameTitle"></h3>
+      <div class="game-head__tools" id="gameTools"></div>
+    </div>
+    <div class="game-stage" id="gameStage"></div>
+  </div>
+</div>
+
+<canvas id="confetti" aria-hidden="true"></canvas>
+<div class="toast" id="toast"></div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script src="js/games.js"></script>
+</body>
+</html>
