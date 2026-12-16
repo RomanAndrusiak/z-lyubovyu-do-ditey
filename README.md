@@ -19,3 +19,15 @@
 Пряме посилання на гру: `/#game=memory` (а також balloons, counting, animals, shadows, sorting, xylo, odd, maze, pattern, shapes, emotions, puzzle, coloring, abc).
 
 Після змін у CSS/JS збільшуй `?v=3` у `index.html`, щоб браузери підхопили нову версію.
+
+## Пошукова оптимізація (Google)
+Окрім головної, сайт має ~170 статичних сторінок, які генеруються скриптом:
+- `pisni/` — кожна пісня окремою сторінкою (опис, автори, дата, відео, схожі пісні, розмітка VideoObject)
+- `heroi/`, `igry/`, `zavdannya/`, `druk/`, `kolyskovi/` — герої, ігри, завдання, друк, колискові
+- `sitemap.xml` (з відео-розміткою), `robots.txt`, `404.html`, `manifest.webmanifest`
+
+Після будь-яких змін у даних (нові пісні в `js/data.js`, завдання, ігри):
+```
+python tools/fetch_video_meta.py   # дозавантажити описи нових відео з YouTube
+node tools/build.mjs               # перегенерувати всі сторінки й sitemap
+```

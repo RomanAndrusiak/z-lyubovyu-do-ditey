@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /tools/
+
+Sitemap: https://romanandrusiak.github.io/z-lyubovyu-do-ditey/sitemap.xml

@@ -195,13 +195,14 @@
     qi = (i + queue.length) % queue.length; const v = queue[qi];
     $('#playerSlot').innerHTML = frame(`${EMBED}${v.id}?autoplay=1&rel=0&modestbranding=1&hl=uk`, v.t);
     $('#videoTitle').textContent = v.t;
+    const slug = (window.SLUGS || {})[v.id]; const sl = $('#songLink'); sl.hidden = !slug; if (slug) sl.href = `pisni/${slug}/`;
     $('#prevVideo').style.visibility = $('#nextVideo').style.visibility = queue.length > 1 ? 'visible' : 'hidden';
   }
   function playVideo(list, i) { queue = list; playAt(i); openModal(vm); }
   function playPlaylist(id, title) {
     queue = [];
     $('#playerSlot').innerHTML = frame(`${EMBED}videoseries?list=${id}&autoplay=1&rel=0&modestbranding=1&hl=uk`, title);
-    $('#videoTitle').textContent = title;
+    $('#videoTitle').textContent = title; $('#songLink').hidden = true;
     $('#prevVideo').style.visibility = $('#nextVideo').style.visibility = 'hidden';
     openModal(vm);
   }

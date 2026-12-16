@@ -806,3 +806,9 @@ h1, h2, h3 { margin: 0; line-height: 1.1; font-weight: 900; }
   .modal__box--info { padding: 18px; }
   .sheet__name { display: none; }
 }
+.player__info { flex: 1; text-align: center; }
+.song-link { display: inline-block; margin-top: 4px; color: var(--purple); font-weight: 900; font-size: .95rem; }
+.seo-links { max-width: 1240px; margin: 40px auto 0; padding: 0 clamp(16px, 3vw, 32px); }
+.seo-links h2 { font-size: 1.4rem; margin-bottom: 12px; }
+.seo-links ul { columns: 3 240px; padding-left: 18px; line-height: 1.8; margin: 0; }
+.seo-links a { color: var(--purple); font-weight: 800; }
