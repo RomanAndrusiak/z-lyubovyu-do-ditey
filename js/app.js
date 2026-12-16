@@ -39,7 +39,6 @@
     starsPill.classList.remove('bump'); void starsPill.offsetWidth; starsPill.classList.add('bump');
     document.dispatchEvent(new CustomEvent('stars-changed'));
   }
-  starsPill.addEventListener('click', () => toast(stars ? `У тебе вже ${stars} ⭐ Молодець!` : 'Грай в ігри та збирай зірочки ⭐'));
 
   /* ---------------- Звуки (синтезовані, без файлів) ---------------- */
   let soundOn = store.get('sound', true);
@@ -172,7 +171,7 @@
       if (e.isIntersecting) navLinks.forEach((a) => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
     });
   }, { rootMargin: '-45% 0px -50% 0px' });
-  ['songs', 'heroes', 'games', 'lullaby', 'parents'].forEach((id) => spy.observe(document.getElementById(id)));
+  ['songs', 'heroes', 'games', 'together', 'lullaby', 'parents'].forEach((id) => spy.observe(document.getElementById(id)));
 
   /* ---------------- Модалки ---------------- */
   function openModal(m) { m.classList.add('open'); m.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden'; }
@@ -325,5 +324,5 @@
   $('#year').textContent = new Date().getFullYear();
 
   /* ---------------- API для ігор ---------------- */
-  window.App = { $, $$, esc, sfx, speak, stopVoice, wait, note, toast, confetti, addStars, store, openModal, closeModal, HEROES, watchReveal };
+  window.App = { $, $$, esc, sfx, speak, stopVoice, wait, note, toast, confetti, addStars, store, openModal, closeModal, playVideo, HEROES, watchReveal };
 })();

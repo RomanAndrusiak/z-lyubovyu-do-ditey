@@ -177,6 +177,7 @@
     { e: '🐓', n: 'Півник', s: 'Ку-ку-рі-ку!' }, { e: '🐑', n: 'Овечка', s: 'Бе-е-е!' }, { e: '🐐', n: 'Кізонька', s: 'Ме-е-е!' },
     { e: '🐴', n: 'Конячка', s: 'І-го-го!' }, { e: '🐝', n: 'Бджілка', s: 'Дз-з-з!' }, { e: '🐭', n: 'Мишка', s: 'Пі-пі-пі!' },
     { e: '🦉', n: 'Сова', s: 'Угу-угу!' }, { e: '🐔', n: 'Курочка', s: 'Ко-ко-ко!' },
+    { e: '🐺', n: 'Вовк', s: 'У-у-у!' }, { e: '🐦', n: 'Пташка', s: 'Цвірінь!' }, { e: '🦁', n: 'Лев', s: 'Р-р-р!' }, { e: '🐍', n: 'Змійка', s: 'Ш-ш-ш!' },
   ];
   function animals() {
     let k = store.get('ani_lvl', 3);
@@ -216,6 +217,7 @@
   const SHADOWS = [
     ['🐘', 'слон'], ['🦒', 'жирафа'], ['🐢', 'черепаха'], ['🚗', 'машинка'], ['🍎', 'яблуко'], ['✈️', 'літак'], ['🐰', 'зайчик'], ['🦋', 'метелик'], ['🐟', 'рибка'],
     ['🎸', 'гітара'], ['🐌', 'равлик'], ['☂️', 'парасолька'], ['🦀', 'краб'], ['🐧', 'пінгвін'], ['🚲', 'велосипед'], ['🦕', 'динозавр'], ['🍌', 'банан'], ['🐞', 'сонечко'],
+    ['🦁', 'лев'], ['🐬', 'дельфін'], ['🚂', 'потяг'], ['🏠', 'будиночок'], ['🌳', 'дерево'], ['⭐', 'зірочка'], ['🦊', 'лисичка'], ['🐿️', 'білочка'], ['🦄', 'єдиноріг'], ['🚁', 'гелікоптер'],
   ].map(([e, n], i) => ({ e, n, i }));
   function shadows() {
     let k = store.get('sh_lvl', 3);
@@ -259,6 +261,9 @@
     { n: 'овочі', e: ['🥕', '🥒', '🍅', '🌽', '🥔', '🧅', '🥦', '🫑'] },
     { n: 'морські мешканці', e: ['🐟', '🐙', '🦀', '🐬', '🐳', '🦈', '🐠', '🦑'] },
     { n: 'іграшки', e: ['🧸', '🪀', '🪁', '🎈', '🧩', '🪆', '🎲', '⚽'] },
+    { n: 'птахи', e: ['🐦', '🦆', '🦉', '🐧', '🦜', '🐓', '🦢', '🕊️'] },
+    { n: 'солодощі', e: ['🍰', '🍭', '🍬', '🍫', '🍩', '🧁', '🍪', '🍦'] },
+    { n: 'музичні інструменти', e: ['🎸', '🥁', '🎺', '🎻', '🎹', '🪗', '🎷', '🪘'] },
   ];
   function odd() {
     const ROUNDS = 6;
@@ -296,20 +301,34 @@
     { n: 'До', f: 523.25, c: '#ff4d4d' }, { n: 'Ре', f: 587.33, c: '#ff8c42' }, { n: 'Мі', f: 659.25, c: '#ffd23f' }, { n: 'Фа', f: 698.46, c: '#5ccf6b' },
     { n: 'Соль', f: 783.99, c: '#26c6da' }, { n: 'Ля', f: 880, c: '#2f80ed' }, { n: 'Сі', f: 987.77, c: '#9b5de5' }, { n: 'До', f: 1046.5, c: '#ff5fa2' },
   ];
+  const MELODIES = [
+    { k: 'star', t: '⭐ Зірочка', n: [0, 0, 4, 4, 5, 5, 4, 3, 3, 2, 2, 1, 1, 0] },
+    { k: 'bells', t: '🔔 Дзвіночки', n: [2, 2, 2, 2, 2, 2, 2, 4, 0, 1, 2, 3, 3, 3, 3, 3, 2, 2, 2, 1, 1, 2, 1, 4] },
+    { k: 'scale', t: '🪜 Сходинки', n: [0, 1, 2, 3, 4, 5, 6, 7, 7, 6, 5, 4, 3, 2, 1, 0] },
+  ];
   function xylo() {
-    let mode = store.get('xy_mode', 'free');
-    tools.innerHTML = ''; tools.appendChild(seg([{ v: 'free', t: '🎵 Вільна гра' }, { v: 'simon', t: '🧠 Повтори' }], mode, (v) => { mode = v; store.set('xy_mode', v); start(); }));
+    let mode = store.get('xy_mode', 'free'), mel = store.get('xy_mel', 'star');
+    tools.innerHTML = ''; tools.appendChild(seg([{ v: 'free', t: '🎵 Вільна гра' }, { v: 'melody', t: '🎶 Мелодії' }, { v: 'simon', t: '🧠 Повтори' }], mode, (v) => { mode = v; store.set('xy_mode', v); start(); }));
     function start() {
       const s = session;
-      const simon = mode === 'simon';
+      const simon = mode === 'simon', melody = mode === 'melody';
       const GOAL = 6;
-      stage.innerHTML = promptHTML(simon ? 'Слухай уважно і повтори мелодію! 👂' : 'Грай на ксилофоні! 🎶', simon ? 'p_simon' : 'p_xylo') +
+      const M = MELODIES.find((m) => m.k === mel) || MELODIES[0];
+      const head = simon ? promptHTML('Слухай уважно і повтори мелодію! 👂', 'p_simon') :
+        melody ? promptHTML('Натискай на клавішу, яка світиться! ✨', 'p_melody') : promptHTML('Грай на ксилофоні! 🎶', 'p_xylo');
+      stage.innerHTML = head +
         (simon ? `<div class="prog-wrap">${progressHTML(GOAL - 1, 0)}</div>` : '') +
+        (melody ? `<div class="mel-pick">${MELODIES.map((m) => `<button class="btn btn--small ${m.k === M.k ? 'btn--pink' : 'btn--outline'}" data-mel="${m.k}">${m.t}</button>`).join('')}</div><div class="mel-bar"><i style="width:0"></i></div>` : '') +
         `<div class="xylo">${NOTES.map((n, i) => `<button class="xbar" data-i="${i}" style="--xc:${n.c};--h:${100 - i * 6}%"><span>${n.n}</span></button>`).join('')}</div>
-         ${simon ? '<div class="center"><button class="btn btn--yellow" data-replay>🔁 Послухати ще раз</button></div>' : '<div class="center"><button class="btn btn--yellow" data-scale>🎼 Зіграти гаму</button></div>'}`;
+         ${simon ? '<div class="center"><button class="btn btn--yellow" data-replay>🔁 Послухати ще раз</button></div>' :
+           melody ? '<div class="center"><button class="btn btn--yellow" data-demo>👂 Послухати мелодію</button></div>' :
+           '<div class="center"><button class="btn btn--yellow" data-scale>🎼 Зіграти гаму</button></div>'}`;
       const bars = $$('.xbar', stage);
       const hit = (i, auto) => { note(NOTES[i].f); const b = bars[i]; b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit'); if (!auto) b.blur(); };
       let seq = [], pos = 0, playing = false;
+      // режим «Мелодії»: підсвічуємо наступну клавішу
+      let mpos = 0;
+      const glow = () => { bars.forEach((b, i) => b.classList.toggle('next', melody && i === M.n[mpos])); const bar = $('.mel-bar i', stage); if (bar) bar.style.width = `${(mpos / M.n.length) * 100}%`; };
       async function play() {
         playing = true; stage.classList.add('listening');
         await wait(500);
@@ -318,7 +337,14 @@
       }
       $('.xylo', stage).addEventListener('pointerdown', async (e) => {
         const b = e.target.closest('.xbar'); if (!b) return;
-        const i = +b.dataset.i; hit(i);
+        const i = +b.dataset.i;
+        if (melody) {
+          if (playing) return;
+          hit(i);
+          if (i === M.n[mpos]) { mpos++; glow(); if (mpos >= M.n.length) { bars.forEach((x) => x.classList.remove('next')); playing = true; await wait(600); win('xylo', start, `Мелодію «${M.t.split(' ').slice(1).join(' ')}» зіграно!`); } }
+          return;
+        }
+        hit(i);
         if (!simon || playing || !seq.length) return;
         if (i === seq[pos]) {
           pos++;
@@ -337,9 +363,18 @@
       if (scaleBtn) scaleBtn.addEventListener('click', async () => {
         for (const i of [0, 1, 2, 3, 4, 5, 6, 7, 6, 5, 4, 3, 2, 1, 0]) { if (!alive(s)) return; hit(i, true); await wait(260); }
       });
+      const demo = $('[data-demo]', stage);
+      if (demo) demo.addEventListener('click', async () => {
+        if (playing) return; playing = true; stage.classList.add('listening');
+        for (const i of M.n) { if (!alive(s)) return; hit(i, true); await wait(380); }
+        playing = false; stage.classList.remove('listening');
+      });
+      const mp = $('.mel-pick', stage);
+      if (mp) mp.addEventListener('click', (e) => { const b = e.target.closest('[data-mel]'); if (!b) return; mel = b.dataset.mel; store.set('xy_mel', mel); sfx('click'); session++; start(); });
       const rep = $('[data-replay]', stage);
       if (rep) rep.addEventListener('click', () => { if (!playing) play(); });
       if (simon) { seq = [rnd(NOTES.length), rnd(NOTES.length)]; speak('p_simon').then(() => { if (alive(s)) play(); }); }
+      else if (melody) { glow(); speak('p_melody'); }
       else speak('p_xylo');
     }
     start();
@@ -349,10 +384,10 @@
      8. Кольорові кошики (перетягни або натисни)
      ====================================================== */
   const SORT = [
-    { n: 'червоний', c: '#ff4d4d', e: ['🍎', '🍓', '🍒', '🚒', '🍅', '🌹'] },
-    { n: 'жовтий', c: '#ffc928', e: ['🍌', '🌻', '🐤', '🧀', '🍋', '⭐'] },
-    { n: 'зелений', c: '#5ccf6b', e: ['🥒', '🐸', '🍏', '🥦', '🌲', '🦖'] },
-    { n: 'синій', c: '#2f80ed', e: ['🐳', '🫐', '💧', '🧢', '👖', '🦋'] },
+    { n: 'червоний', c: '#ff4d4d', e: ['🍎', '🍓', '🍒', '🚒', '🍅', '🌹', '❤️', '🎈'] },
+    { n: 'жовтий', c: '#ffc928', e: ['🍌', '🌻', '🐤', '🧀', '🍋', '⭐', '🌽', '🧽'] },
+    { n: 'зелений', c: '#5ccf6b', e: ['🥒', '🐸', '🍏', '🥦', '🌲', '🦖', '🌵', '🐢'] },
+    { n: 'синій', c: '#2f80ed', e: ['🐳', '🫐', '💧', '🧢', '👖', '🦋', '🚙', '💙'] },
   ];
   function sorting() {
     let k = store.get('sort_lvl', 3);
@@ -502,6 +537,30 @@
       <path ${F} d="M120 190 Q80 200 92 222 Q118 228 140 210Z"/>
       <circle cx="190" cy="175" r="16" fill="#fff" stroke="#3b2d5c" stroke-width="4"/><circle cx="185" cy="178" r="8" fill="#3b2d5c"/>
       <path d="M90 405 q20 -14 40 0 q20 -14 40 0 M420 410 q20 -14 40 0 q20 -14 40 0" fill="none" stroke="#3b2d5c" stroke-width="4" stroke-linecap="round"/>` },
+    ladybug: { t: '🐞 Сонечко', svg: `
+      <path ${F} d="M0 385 Q150 350 300 375 T600 362 V450 H0Z"/>
+      <circle ${F} cx="530" cy="70" r="40"/>
+      <path ${F} d="M60 330 Q40 240 120 215 Q150 290 60 330Z"/><path ${F} d="M520 340 Q560 250 480 220 Q450 300 520 340Z"/>
+      <path d="M270 105 Q245 50 220 40 M330 105 Q355 50 380 40" fill="none" stroke="#3b2d5c" stroke-width="5" stroke-linecap="round"/>
+      <circle ${F} cx="218" cy="38" r="13"/><circle ${F} cx="382" cy="38" r="13"/>
+      <path d="M170 260 L120 240 M165 310 L112 320 M180 350 L140 385 M430 260 L480 240 M435 310 L488 320 M420 350 L460 385" fill="none" stroke="#3b2d5c" stroke-width="6" stroke-linecap="round"/>
+      <circle ${F} cx="300" cy="150" r="62"/>
+      <ellipse ${F} cx="300" cy="275" rx="145" ry="118"/>
+      <circle ${F} cx="240" cy="230" r="24"/><circle ${F} cx="360" cy="230" r="24"/><circle ${F} cx="225" cy="310" r="20"/><circle ${F} cx="375" cy="310" r="20"/><circle ${F} cx="300" cy="350" r="18"/>
+      <line x1="300" y1="158" x2="300" y2="392" stroke="#3b2d5c" stroke-width="4"/>
+      <circle cx="278" cy="128" r="12" fill="#fff" stroke="#3b2d5c" stroke-width="4"/><circle cx="322" cy="128" r="12" fill="#fff" stroke="#3b2d5c" stroke-width="4"/>
+      <circle cx="280" cy="130" r="5" fill="#3b2d5c"/><circle cx="324" cy="130" r="5" fill="#3b2d5c"/>` },
+    fish: { t: '🐠 Рибка', svg: `
+      <path ${F} d="M0 395 Q100 370 200 392 T400 388 T600 392 V450 H0Z"/>
+      <path ${F} d="M70 395 Q40 320 80 260 Q100 320 95 395Z"/><path ${F} d="M520 395 Q560 300 510 240 Q490 320 500 395Z"/>
+      <polygon ${F} points="170,215 70,140 85,215 70,290"/>
+      <path ${F} d="M250 140 Q300 70 370 135Z"/>
+      <ellipse ${F} cx="310" cy="215" rx="150" ry="88"/>
+      <path ${F} d="M260 132 Q240 215 262 298 L290 302 Q268 215 290 128Z"/><path ${F} d="M350 132 Q330 215 352 298 L378 290 Q358 215 378 140Z"/>
+      <path ${F} d="M300 250 Q330 290 290 300 Q280 280 300 250Z"/>
+      <circle cx="410" cy="195" r="18" fill="#fff" stroke="#3b2d5c" stroke-width="4"/><circle cx="414" cy="197" r="8" fill="#3b2d5c"/>
+      <path d="M425 240 Q440 250 452 238" fill="none" stroke="#3b2d5c" stroke-width="4" stroke-linecap="round"/>
+      <circle ${F} cx="500" cy="140" r="16"/><circle ${F} cx="530" cy="90" r="11"/><circle ${F} cx="505" cy="50" r="8"/>` },
   };
   const PAL = ['#ff4d4d', '#ff8c42', '#ffd23f', '#5ccf6b', '#2e7d32', '#38b6ff', '#2f5bd3', '#9b5de5', '#ff7eb6', '#8d6e63', '#3b2d5c', '#ffffff'];
   function coloring() {
@@ -594,6 +653,180 @@
   }
 
   /* ======================================================
+     12. Лабіринт
+     ====================================================== */
+  function maze() {
+    let size = store.get('maze_lvl', 4);
+    tools.innerHTML = ''; tools.appendChild(seg([{ v: 4, t: 'Легкий' }, { v: 6, t: 'Середній' }, { v: 8, t: 'Складний' }], size, (v) => { size = +v; store.set('maze_lvl', size); start(); }));
+    let onKey = null;
+    cleanup = () => { if (onKey) removeEventListener('keydown', onKey); };
+    function start() {
+      if (onKey) removeEventListener('keydown', onKey);
+      const n = size, cells = window.App.makeMaze(n, n), goal = n * n - 1;
+      let pos = 0, finished = false; const trail = new Set([0]);
+      stage.innerHTML = promptHTML('Допоможи трактору доїхати до хатинки! 🏡', 'p_maze') +
+        `<p class="hint">Веди пальцем по доріжці, натискай на сусідню клітинку або на стрілки</p>
+         <div class="maze" style="--n:${n}">${cells.map((c, i) => `<div class="mz${c.n ? ' wn' : ''}${c.e ? ' we' : ''}${c.s ? ' ws' : ''}${c.w ? ' ww' : ''}" data-i="${i}">${i === goal ? '<span class="mz-goal">🏡</span>' : ''}</div>`).join('')}</div>
+         <div class="maze-pad"><button data-d="n" aria-label="Вгору">⬆️</button><button data-d="w" aria-label="Ліворуч">⬅️</button><button data-d="s" aria-label="Вниз">⬇️</button><button data-d="e" aria-label="Праворуч">➡️</button></div>`;
+      speak('p_maze');
+      const box = $('.maze', stage), tiles = $$('.mz', box);
+      const draw = () => {
+        tiles.forEach((t, i) => { t.classList.toggle('trail', trail.has(i)); const h = t.querySelector('.mz-me'); if (h) h.remove(); });
+        tiles[pos].insertAdjacentHTML('beforeend', '<span class="mz-me">🚜</span>');
+      };
+      const dirTo = (a, b) => (b === a - n ? 'n' : b === a + 1 && b % n !== 0 ? 'e' : b === a + n ? 's' : b === a - 1 && a % n !== 0 ? 'w' : null);
+      const step = (d) => {
+        if (finished || !d || cells[pos][d]) return false;
+        pos = d === 'n' ? pos - n : d === 's' ? pos + n : d === 'e' ? pos + 1 : pos - 1;
+        trail.add(pos); sfx('click'); draw();
+        if (pos === goal) { finished = true; sfx('good'); setTimeout(() => win('maze', start, 'Трактор доїхав до хатинки!'), 500); }
+        return true;
+      };
+      let dragging = false;
+      box.addEventListener('pointerdown', (e) => {
+        const t = e.target.closest('.mz'); if (!t) return; dragging = true; box.setPointerCapture(e.pointerId);
+        const i = +t.dataset.i; if (i !== pos) step(dirTo(pos, i));
+      });
+      box.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const el = document.elementFromPoint(e.clientX, e.clientY); const t = el && el.closest('.mz'); if (!t) return;
+        const i = +t.dataset.i; if (i !== pos) step(dirTo(pos, i));
+      });
+      ['pointerup', 'pointercancel'].forEach((ev) => box.addEventListener(ev, () => { dragging = false; }));
+      $('.maze-pad', stage).addEventListener('click', (e) => { const b = e.target.closest('[data-d]'); if (b && !step(b.dataset.d)) sfx('bad'); });
+      onKey = (e) => { const d = { ArrowUp: 'n', ArrowDown: 's', ArrowLeft: 'w', ArrowRight: 'e' }[e.key]; if (d && modal.classList.contains('open')) { e.preventDefault(); step(d); } };
+      addEventListener('keydown', onKey);
+      draw();
+    }
+    start();
+  }
+
+  /* ======================================================
+     13. Що далі? (закономірності)
+     ====================================================== */
+  const PAT_SETS = [['🍎', '🍌', '🍇'], ['🔴', '🟡', '🔵'], ['🐶', '🐱', '🐭'], ['⭐', '🌙', '☀️'], ['🚗', '🚜', '🚂'], ['🟥', '🟩', '🟦'], ['🌸', '🍀', '🍄'], ['🐸', '🐟', '🦋'], ['🎈', '🎁', '🧸']];
+  const PAT_EASY = ['AB', 'AAB', 'ABB'], PAT_HARD = ['ABC', 'AABB', 'ABAC', 'AABC'];
+  function pattern() {
+    let lvl = store.get('pat_lvl', 'easy');
+    const ROUNDS = 6;
+    tools.innerHTML = ''; tools.appendChild(seg([{ v: 'easy', t: '🙂 Легко' }, { v: 'hard', t: '🤓 Складніше' }], lvl, (v) => { lvl = v; store.set('pat_lvl', v); start(); }));
+    function start() {
+      let round = 0; const s = session; const sets = shuffle(PAT_SETS);
+      const next = () => {
+        if (!alive(s)) return;
+        if (round >= ROUNDS) return win('pattern', start, 'Ти бачиш усі закономірності!');
+        const set = shuffle(sets[round % sets.length]); const type = pick(lvl === 'easy' ? PAT_EASY : PAT_HARD);
+        const map = { A: set[0], B: set[1], C: set[2] };
+        const unit = [...type].map((ch) => map[ch]);
+        const len = Math.max(unit.length * 2 + 1, 6);
+        const row = Array.from({ length: len + 1 }, (_, i) => unit[i % unit.length]);
+        const answer = row.pop();
+        const opts = shuffle([...new Set([answer, ...set])]).slice(0, 3); if (!opts.includes(answer)) opts[0] = answer;
+        let lock = false;
+        stage.innerHTML = promptHTML('Що буде далі? 🤔', 'p_pattern') + progressHTML(ROUNDS, round) +
+          `<div class="pattern">${row.map((e, i) => `<span style="animation-delay:${i * 60}ms">${e}</span>`).join('')}<span class="pattern__q">❓</span></div>
+           <div class="answers">${shuffle(opts).map((o) => `<button class="answer answer--animal" data-e="${o}">${o}</button>`).join('')}</div>`;
+        if (round === 0) speak('p_pattern');
+        $('.answers', stage).addEventListener('click', async (e) => {
+          const b = e.target.closest('.answer'); if (!b || lock) return;
+          if (b.dataset.e === answer) {
+            lock = true; b.classList.add('right'); sfx('good');
+            const q = $('.pattern__q', stage); q.textContent = answer; q.classList.add('ok');
+            await speak(okKey()); await wait(1200); round++; next();
+          } else { shake(b); sfx('bad'); speak(noKey()); }
+        });
+      };
+      next();
+    }
+    start();
+  }
+
+  /* ======================================================
+     14. Фігури
+     ====================================================== */
+  const SHAPES = [
+    { n: 'коло', svg: '<circle cx="50" cy="50" r="42"/>' },
+    { n: 'квадрат', svg: '<rect x="10" y="10" width="80" height="80" rx="4"/>' },
+    { n: 'трикутник', svg: '<polygon points="50,8 94,90 6,90"/>' },
+    { n: 'зірочка', svg: '<polygon points="50,5 61,38 96,38 68,59 79,93 50,72 21,93 32,59 4,38 39,38"/>' },
+    { n: 'серце', svg: '<path d="M50 88 C10 60 4 34 22 20 C36 9 48 18 50 28 C52 18 64 9 78 20 C96 34 90 60 50 88Z"/>' },
+    { n: 'прямокутник', svg: '<rect x="4" y="26" width="92" height="48" rx="4"/>' },
+    { n: 'овал', svg: '<ellipse cx="50" cy="50" rx="46" ry="30"/>' },
+    { n: 'ромб', svg: '<polygon points="50,4 94,50 50,96 6,50"/>' },
+  ].map((x, i) => ({ ...x, i }));
+  const SHAPE_COLORS = ['#ff4d4d', '#ff8c42', '#ffc928', '#5ccf6b', '#38b6ff', '#9b5de5', '#ff7eb6'];
+  function shapes() {
+    let k = store.get('shp_lvl', 3);
+    const ROUNDS = 6;
+    tools.innerHTML = ''; tools.appendChild(seg([{ v: 3, t: '5 фігур' }, { v: 4, t: '8 фігур' }], k, (v) => { k = +v; store.set('shp_lvl', k); start(); }));
+    function start() {
+      let round = 0; const s = session; const pool = k === 3 ? SHAPES.slice(0, 5) : SHAPES;
+      const order = shuffle(pool);
+      const next = () => {
+        if (!alive(s)) return;
+        if (round >= ROUNDS) return win('shapes', start, 'Ти знаєш усі фігури!');
+        const a = order[round % order.length]; let lock = false;
+        const opts = shuffle([a, ...shuffle(pool.filter((x) => x !== a)).slice(0, k - 1)]);
+        const acc = a.n === 'зірочка' ? 'зірочку' : a.n;
+        stage.innerHTML = promptHTML(`Знайди <b class="hl">${acc}</b>!`, `shape_q_${a.i}`) + progressHTML(ROUNDS, round) +
+          `<div class="answers answers--shapes">${opts.map((o) => `<button class="answer answer--shape" data-i="${o.i}" aria-label="${o.n}"><svg viewBox="0 0 100 100" fill="${pick(SHAPE_COLORS)}" stroke="#3b2d5c" stroke-width="3" stroke-linejoin="round">${o.svg}</svg></button>`).join('')}</div>
+           <div class="reveal-name"></div>`;
+        speak(`shape_q_${a.i}`);
+        $('.answers', stage).addEventListener('click', async (e) => {
+          const b = e.target.closest('.answer'); if (!b || lock) return;
+          if (+b.dataset.i === a.i) {
+            lock = true; b.classList.add('right'); sfx('good');
+            $('.reveal-name', stage).innerHTML = `Так! Це <b>${a.n}</b>!`;
+            await speak(`shape_a_${a.i}`); await wait(1100); round++; next();
+          } else { shake(b); sfx('bad'); speak(noKey()); }
+        });
+      };
+      next();
+    }
+    start();
+  }
+
+  /* ======================================================
+     15. Емоції
+     ====================================================== */
+  const EMOS = [
+    { e: '😀', n: 'веселе', tip: 'Коли нам весело, ми посміхаємося і сміємося!' },
+    { e: '😢', n: 'сумне', tip: 'Коли сумно, можна обійняти маму чи тата.' },
+    { e: '😠', n: 'сердите', tip: 'Коли сердишся, зроби глибокий вдих: ху-у-у!' },
+    { e: '😮', n: 'здивоване', tip: 'Ого! Коли дивуємося, очі й ротик стають круглими.' },
+    { e: '😴', n: 'сонне', tip: 'Коли хочеться спати — час для колискової.' },
+    { e: '😨', n: 'налякане', tip: 'Коли страшно, поруч завжди є хтось, хто допоможе.' },
+  ].map((x, i) => ({ ...x, i }));
+  function emotions() {
+    let k = store.get('emo_lvl', 3);
+    const ROUNDS = 6;
+    tools.innerHTML = ''; tools.appendChild(seg([{ v: 3, t: '3 личка' }, { v: 4, t: '4 личка' }], k, (v) => { k = +v; store.set('emo_lvl', k); start(); }));
+    function start() {
+      let round = 0; const s = session; const order = shuffle(EMOS);
+      const next = () => {
+        if (!alive(s)) return;
+        if (round >= ROUNDS) return win('emotions', start, 'Ти добре розумієш почуття!');
+        const a = order[round % order.length]; let lock = false;
+        const opts = shuffle([a, ...shuffle(EMOS.filter((x) => x !== a)).slice(0, k - 1)]);
+        stage.innerHTML = promptHTML(`Знайди <b class="hl">${a.n}</b> личко!`, `emo_q_${a.i}`) + progressHTML(ROUNDS, round) +
+          `<div class="answers answers--emo">${opts.map((o) => `<button class="answer answer--animal" data-i="${o.i}">${o.e}</button>`).join('')}</div>
+           <div class="reveal-name"></div>`;
+        speak(`emo_q_${a.i}`);
+        $('.answers', stage).addEventListener('click', async (e) => {
+          const b = e.target.closest('.answer'); if (!b || lock) return;
+          if (+b.dataset.i === a.i) {
+            lock = true; b.classList.add('right'); sfx('good');
+            $('.reveal-name', stage).innerHTML = `${a.e} Так! Воно <b>${a.n}</b>!<small class="emo-tip">${a.tip}<br>🪞 А тепер покажи таке личко!</small>`;
+            await speak(`emo_a_${a.i}`); await speak('emo_show'); await wait(2600); round++; next();
+          } else { shake(b); sfx('bad'); speak(noKey()); }
+        });
+      };
+      next();
+    }
+    start();
+  }
+
+  /* ======================================================
      Каталог ігор
      ====================================================== */
   const GAMES = [
@@ -604,6 +837,10 @@
     { k: 'shadows', i: '👤', t: 'Чия тінь?', d: 'Впізнай звірятко чи річ за тінню', a: '2+ роки', c: '#5c6bc0', cd: '#3f4ea3', run: shadows },
     { k: 'sorting', i: '🧺', t: 'Кольорові кошики', d: 'Розклади все по кошиках за кольором', a: '2+ роки', c: '#ef5350', cd: '#c62828', run: sorting },
     { k: 'xylo', i: '🎹', t: 'Ксилофон', d: 'Грай мелодії та повторюй їх на пам’ять', a: '2+ роки', c: '#00acc1', cd: '#00838f', run: xylo },
+    { k: 'maze', i: '🌀', t: 'Лабіринт', d: 'Допоможи трактору доїхати до хатинки', a: '3+ роки', c: '#7cb342', cd: '#558b2f', run: maze },
+    { k: 'pattern', i: '🔮', t: 'Що далі?', d: 'Продовж закономірність: 🍎🍌🍎🍌…', a: '3+ роки', c: '#ec407a', cd: '#c2185b', run: pattern },
+    { k: 'shapes', i: '🔺', t: 'Фігури', d: 'Коло, квадрат, трикутник, зірочка…', a: '2+ роки', c: '#ffa726', cd: '#ef6c00', run: shapes },
+    { k: 'emotions', i: '😊', t: 'Емоції', d: 'Вчимося розуміти почуття', a: '2+ роки', c: '#29b6f6', cd: '#0288d1', run: emotions },
     { k: 'odd', i: '🤔', t: 'Що зайве?', d: 'Знайди те, що не підходить до інших', a: '4+ роки', c: '#8d6e63', cd: '#6d4c41', run: odd },
     { k: 'puzzle', i: '🧩', t: 'Склади картинку', d: 'Збери пазл з улюбленими героями', a: '4+ роки', c: '#9b5de5', cd: '#7a3fc4', run: puzzle },
     { k: 'coloring', i: '🎨', t: 'Розмальовка', d: 'Розфарбуй трактор, будиночок чи кульки', a: '2+ роки', c: '#f2b705', cd: '#c99500', run: coloring },
@@ -626,6 +863,8 @@
   }
   gg.addEventListener('click', (e) => { const c = e.target.closest('.gcard'); if (c) launch(c.dataset.k); });
   // пряме посилання на гру: сайт/#game=memory
-  const m = location.hash.match(/^#game=(\w+)/); if (m) launch(m[1]);
+  // запускаємо після того, як завантажаться всі скрипти (лабіринт бере генератор з extras.js)
+  addEventListener('DOMContentLoaded', () => { const m = location.hash.match(/^#game=(\w+)/); if (m) launch(m[1]); });
+  window.Games = { PICS };
   watchReveal();
 })();
