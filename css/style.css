@@ -605,3 +605,69 @@ h1, h2, h3 { margin: 0; line-height: 1.1; font-weight: 900; }
 .modal__box--video { overflow: visible; }
 .modal__box--video .modal__close { top: -16px; right: -16px; }
 @media (max-width: 560px) { .modal__box--video .modal__close { top: -54px; right: 0; } }
+
+/* ==========================================================
+   v2: нові ігри та дрібні покращення
+   ========================================================== */
+.hint { text-align: center; color: var(--ink-soft); margin: 10px 0 0; font-size: 1rem; }
+.answer small { display: block; font-size: .95rem; margin-top: 2px; color: var(--ink-soft); font-weight: 800; }
+.answer.right small { color: #fff; }
+.answer.fade { opacity: .35; transform: scale(.92); pointer-events: none; }
+.answer:disabled { cursor: default; }
+.reveal-name { min-height: 2.6rem; margin-top: 14px; text-align: center; font-size: clamp(1.3rem, 3vw, 1.8rem); font-weight: 900; }
+.reveal-name b { color: var(--pink); }
+.reveal-name:not(:empty) { animation: pop-in .4s cubic-bezier(.34, 1.56, .64, 1); }
+
+/* Чия тінь */
+.shadow-box { text-align: center; background: linear-gradient(180deg, #fff7d6, #ffe9f3); border-radius: 24px; padding: 16px 10px 6px; }
+.shadow-big { display: inline-block; font-size: clamp(7rem, 20vw, 10rem); line-height: 1.1; filter: brightness(0) opacity(.75); transition: filter .7s ease, transform .7s cubic-bezier(.34, 1.56, .64, 1); }
+.shadow-big.lit { filter: none; transform: scale(1.12) rotate(-4deg); }
+
+/* Що зайве */
+.answers--odd { gap: 18px; margin-top: 26px; }
+.answers--odd .answer { font-size: clamp(3.4rem, 9vw, 5rem); padding: 18px 26px; }
+
+/* Ксилофон */
+.xylo { display: flex; align-items: center; justify-content: center; gap: clamp(6px, 1.4vw, 14px); height: 300px; margin: 10px auto 18px; max-width: 720px;
+  background: linear-gradient(180deg, transparent 30%, #8d6e63 30% 34%, transparent 34% 66%, #8d6e63 66% 70%, transparent 70%); }
+.xbar { flex: 1; height: var(--h); border-radius: 16px; background: var(--xc); color: #fff; font-weight: 900; font-size: clamp(.9rem, 2vw, 1.25rem);
+  box-shadow: inset 0 -10px 0 rgba(0,0,0,.15), 0 6px 0 rgba(0,0,0,.15); position: relative; touch-action: manipulation; transition: transform .08s; }
+.xbar::before, .xbar::after { content: ""; position: absolute; left: 50%; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: rgba(255,255,255,.7); }
+.xbar::before { top: 14%; } .xbar::after { bottom: 14%; }
+.xbar span { position: absolute; left: 0; right: 0; bottom: 28%; }
+.xbar:active { transform: scale(.96) translateY(4px); }
+.xbar.hit { animation: xhit .45s ease; }
+@keyframes xhit { 0% { filter: brightness(1.5); transform: scale(1.06) translateY(-6px); } 100% { filter: none; transform: none; } }
+.listening .xylo { pointer-events: none; }
+.listening .prompt::after { content: "👂"; animation: bob 1s ease-in-out infinite; }
+
+/* Кольорові кошики */
+.sort-items { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; min-height: 90px; padding: 14px; margin: 12px 0 18px;
+  background: linear-gradient(180deg, #fff7d6, #ffe9f3); border-radius: 24px; }
+.sitem { font-size: clamp(2.6rem, 7vw, 3.4rem); width: 1.6em; height: 1.6em; border-radius: 20px; background: #fff; box-shadow: 0 5px 0 rgba(0,0,0,.08);
+  touch-action: none; user-select: none; position: relative; z-index: 1; transition: transform .25s cubic-bezier(.34, 1.56, .64, 1), box-shadow .2s; }
+.sitem.drag { z-index: 20; transition: none; box-shadow: 0 16px 30px rgba(0,0,0,.25); cursor: grabbing; }
+.sitem.sel { box-shadow: 0 0 0 5px var(--yellow), 0 8px 0 rgba(0,0,0,.1); transform: scale(1.1) translateY(-4px); }
+.sitem.no { animation: shake .4s; }
+.baskets { display: grid; gap: 14px; }
+.basket { position: relative; border-radius: 26px 26px 36px 36px; background: var(--bc); min-height: 150px; padding: 12px 10px 44px; cursor: pointer;
+  box-shadow: inset 0 -12px 0 rgba(0,0,0,.14), 0 6px 0 rgba(0,0,0,.12);
+  background-image: repeating-linear-gradient(90deg, rgba(255,255,255,.14) 0 10px, transparent 10px 22px); }
+.basket__in { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; }
+.basket__label { position: absolute; left: 0; right: 0; bottom: 10px; text-align: center; color: #fff; font-weight: 900; font-size: 1.1rem; text-shadow: 0 2px 0 rgba(0,0,0,.2); }
+.basket .sitem.placed { font-size: 1.9rem; box-shadow: none; background: rgba(255,255,255,.85); cursor: default; animation: pop-in .4s cubic-bezier(.34, 1.56, .64, 1); }
+.basket.bump { animation: boing .5s ease; }
+
+/* Абетка — картка літери */
+.letter-card { cursor: pointer; padding: 20px; }
+.letter-note { max-width: 460px; color: var(--ink) !important; background: #fff6d1; border-radius: 14px; padding: 8px 14px; }
+.letter-close { position: absolute; top: 12px; right: 12px; width: 46px; height: 46px; border-radius: 50%; background: #f1ecff; font-size: 1.2rem; font-weight: 900; }
+
+@media (max-width: 560px) {
+  .xylo { height: 230px; }
+  .xbar span { font-size: .8rem; }
+  .baskets { gap: 8px; }
+  .basket { min-height: 120px; }
+  .basket__label { font-size: .9rem; }
+  .modal { padding-top: 70px; }
+}

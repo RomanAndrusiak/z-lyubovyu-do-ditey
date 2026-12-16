@@ -39,14 +39,14 @@
     starsPill.classList.remove('bump'); void starsPill.offsetWidth; starsPill.classList.add('bump');
     document.dispatchEvent(new CustomEvent('stars-changed'));
   }
-  starsPill.addEventListener('click', () => toast(stars ? `У тебе ${stars} ⭐ Молодчинка!` : 'Грай в ігри та збирай зірочки ⭐'));
+  starsPill.addEventListener('click', () => toast(stars ? `У тебе вже ${stars} ⭐ Молодець!` : 'Грай в ігри та збирай зірочки ⭐'));
 
   /* ---------------- Звуки (синтезовані, без файлів) ---------------- */
   let soundOn = store.get('sound', true);
   const soundBtn = $('#soundToggle');
   const paintSound = () => { soundBtn.textContent = soundOn ? '🔊' : '🔇'; };
   paintSound();
-  soundBtn.addEventListener('click', () => { soundOn = !soundOn; store.set('sound', soundOn); paintSound(); if (soundOn) sfx('click'); });
+  soundBtn.addEventListener('click', () => { soundOn = !soundOn; store.set('sound', soundOn); paintSound(); if (soundOn) sfx('click'); else stopVoice(); });
   let ctx;
   function tone(freq, start, dur, type = 'sine', vol = .18, slide) {
     const o = ctx.createOscillator(), g = ctx.createGain();
@@ -74,20 +74,33 @@
     } catch { /* без звуку */ }
   }
 
-  /* ---------------- Озвучка завдань (якщо браузер має український голос) ---------------- */
-  function ukVoice() {
-    if (!('speechSynthesis' in window)) return null;
-    return speechSynthesis.getVoices().find((v) => /^uk/i.test(v.lang)) || null;
+  /* ---------------- Озвучка: заздалегідь записаний живий голос (audio/*.mp3) ----------------
+     speak('abc_3') програє audio/abc_3.mp3 і повертає Promise, що завершується, коли фраза доказана.
+     Один спільний <audio>, щоб на телефонах звук працював і після першого дотику. */
+  const voice = new Audio(); voice.preload = 'auto';
+  let voiceDone = null;
+  function finishVoice() { if (voiceDone) { const f = voiceDone; voiceDone = null; f(); } }
+  voice.addEventListener('ended', finishVoice); voice.addEventListener('error', finishVoice);
+  function speak(key) {
+    return new Promise((res) => {
+      finishVoice();
+      if (!key || !soundOn) return res();
+      voiceDone = res;
+      voice.src = `audio/${key}.mp3`;
+      voice.play().catch(() => { if (voiceDone === res) finishVoice(); });
+      setTimeout(() => { if (voiceDone === res) finishVoice(); }, 8000); // страховка, якщо щось не завантажилось
+    });
   }
-  if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = () => document.dispatchEvent(new Event('voices'));
-  function speak(text) {
-    const v = ukVoice();
-    if (!v || !soundOn) return false;
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.voice = v; u.lang = v.lang; u.rate = .9; u.pitch = 1.15;
-    speechSynthesis.speak(u);
-    return true;
+  function stopVoice() { if (!voice.paused) voice.pause(); finishVoice(); }
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  /* нота для ксилофона */
+  function note(freq) {
+    if (!soundOn) return;
+    try {
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      if (ctx.state === 'suspended') ctx.resume();
+      tone(freq, 0, 1.1, 'sine', .22); tone(freq * 2, 0, .5, 'triangle', .06); tone(freq * 4, 0, .15, 'sine', .03);
+    } catch { /* без звуку */ }
   }
 
   /* ---------------- Тост ---------------- */
@@ -167,7 +180,7 @@
     m.classList.remove('open'); m.setAttribute('aria-hidden', 'true'); document.body.style.overflow = '';
     if (m.id === 'videoModal') $('#playerSlot').innerHTML = '';
     if (m.id === 'gameModal') document.dispatchEvent(new Event('game-close'));
-    if ('speechSynthesis' in window) speechSynthesis.cancel();
+    stopVoice();
   }
   $$('.modal').forEach((m) => m.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) closeModal(m); }));
   addEventListener('keydown', (e) => { if (e.key === 'Escape') $$('.modal.open').forEach(closeModal); });
@@ -312,5 +325,5 @@
   $('#year').textContent = new Date().getFullYear();
 
   /* ---------------- API для ігор ---------------- */
-  window.App = { $, $$, esc, sfx, speak, ukVoice, toast, confetti, addStars, store, openModal, closeModal, HEROES, watchReveal };
+  window.App = { $, $$, esc, sfx, speak, stopVoice, wait, note, toast, confetti, addStars, store, openModal, closeModal, HEROES, watchReveal };
 })();
